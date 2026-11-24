@@ -80,7 +80,7 @@ const inputRef = useTemplateRef('input')
 const textareaRef = useTemplateRef('textarea')
 const controlRef = computed(() => inputRef.value || textareaRef.value)
 
-const inputType = computed(() => mapInputType(props.type, props.inputmode))
+const inputType = computed(() => mapInputType(props.type, props.inputmode, props.enterkeyhint))
 
 // ============================ value ============================
 const nativeInputValue = computed(() =>
@@ -324,7 +324,7 @@ const commonProps = computed(() => {
     placeholder: props.placeholder,
     autofocus: props.autofocus,
     autocomplete: props.autocomplete,
-    enterkeyhint: props.enterkeyhint,
+    enterkeyhint: inputType.value.enterkeyhint,
     spellcheck: props.spellcheck,
     autocorrect: props.autocorrect,
     autocapitalize: props.autocapitalize,

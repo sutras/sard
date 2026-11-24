@@ -31,21 +31,31 @@ export function resizeTextarea(el: HTMLTextAreaElement, autoHeight?: InputAutoHe
 export function mapInputType(
   type: InputType,
   inputmode?: HTMLAttributes['inputmode'],
+  enterkeyhint?: HTMLAttributes['enterkeyhint'],
 ): {
   type: InputHTMLAttributes['type']
   inputmode?: HTMLAttributes['inputmode']
+  enterkeyhint?: HTMLAttributes['enterkeyhint']
 } {
   // type="number" is weird in iOS, and can't prevent dot in Android
   // so use inputmode to set keyboard in modern browsers
+
+  // 小数
   if (type === 'number') {
     type = 'text'
     inputmode ??= 'decimal'
   }
 
+  // 整数
   if (type === 'digit') {
     type = 'tel'
     inputmode ??= 'numeric'
   }
 
-  return { type, inputmode }
+  if (type === 'search') {
+    inputmode ??= 'search'
+    enterkeyhint ??= 'search'
+  }
+
+  return { type, inputmode, enterkeyhint }
 }
