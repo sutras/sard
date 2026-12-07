@@ -30,7 +30,7 @@ import {
   type TabMember,
 } from './common'
 import Tab from './tab.vue'
-import { useResizeObserver } from '../../use'
+import { useResizeObserver, useRtl } from '../../use'
 
 const props = withDefaults(defineProps<TabsProps>(), defaultTabsProps)
 
@@ -74,6 +74,7 @@ const lineAnimated = ref(false)
 
 const wrapperRef = useTemplateRef('wrapper')
 const lineEl = useTemplateRef('lineEl')
+const isRtl = useRtl()
 
 let baseLineWidth: number | undefined
 
@@ -90,7 +91,9 @@ function measureMemberCenter(member: TabMember) {
 
   const tabRect = member.el.getBoundingClientRect()
   const wrapperRect = wrapperRef.value.getBoundingClientRect()
-  return tabRect.left - wrapperRect.left + tabRect.width / 2
+  return isRtl.value
+    ? wrapperRect.right - tabRect.right + tabRect.width / 2
+    : tabRect.left - wrapperRect.left + tabRect.width / 2
 }
 
 function measureLineLeft(value: unknown) {
@@ -182,9 +185,11 @@ watch(
   },
 )
 
+watch(isRtl, () => updateLineLeft(false))
+
 const lineStyle = computed(() => {
   return {
-    left: lineLeft.value + 'px',
+    '--offset': lineLeft.value + 'px',
     width: lineWidth.value === undefined ? undefined : lineWidth.value + 'px',
     transitionDuration: lineAnimated.value ? '' : '0s',
   }

@@ -54,8 +54,13 @@
     background: css-var(tabs-line-bg);
     line-height: 1;
     pointer-events: none;
-    transform: translateX(-50%);
-    transition: left css-var(tabs-line-duration);
+    inset-inline-start: 0;
+    transform: translateX(calc(var(--offset, 0px) - 50%));
+    transition: transform css-var(tabs-line-duration);
+
+    @include rtl {
+      transform: translateX(calc(var(--offset, 0px) * -1 + 50%));
+    }
   }
 
   @include e(tab) {

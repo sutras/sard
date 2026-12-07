@@ -93,17 +93,38 @@ describe('Tabs', () => {
 
     vm.setLineProgress(0.5)
     await nextTick()
-    expect(line.attributes('style')).toContain('left: 100px')
+    expect(line.attributes('style')).toContain('--offset: 100px')
     expect(line.attributes('style')).toContain('transition-duration: 0s')
 
     vm.setLineProgress(1.25)
     await nextTick()
-    expect(line.attributes('style')).toContain('left: 175px')
+    expect(line.attributes('style')).toContain('--offset: 175px')
 
     vm.settleLine(2)
     await nextTick()
-    expect(line.attributes('style')).toContain('left: 250px')
+    expect(line.attributes('style')).toContain('--offset: 250px')
     expect(line.attributes('style')).toContain('transition-duration: 0s')
+  })
+
+  test('measures line offset from the inline-start edge in RTL', async () => {
+    document.documentElement.dir = 'rtl'
+    try {
+      const wrapper = mount(<Tabs options={options} modelValue={1} />)
+      await nextTick()
+
+      wrapper.find('.s-tabs__wrapper').element.getBoundingClientRect = () => rect(0, 300)
+      wrapper.findAll('.s-tabs__tab').forEach((tab, index) => {
+        tab.element.getBoundingClientRect = () => rect(index * 100, 100)
+      })
+
+      await wrapper.setProps({ modelValue: 0 })
+      await nextTick()
+
+      // RTL 下 tab0 在最右，中心距容器右侧 = 300 - 100 + 50 = 250
+      expect(wrapper.find('.s-tabs__line').attributes('style')).toContain('--offset: 250px')
+    } finally {
+      document.documentElement.dir = 'ltr'
+    }
   })
 
   test('stretches line width at mid progress and resets on settle', async () => {
@@ -180,7 +201,7 @@ describe('Tabs', () => {
     vm.settleLine(2)
     await nextTick()
 
-    expect(wrapper.find('.s-tabs__line').attributes('style')).toContain('left: 250px')
+    expect(wrapper.find('.s-tabs__line').attributes('style')).toContain('--offset: 250px')
   })
 
   test('scrollable', async () => {
