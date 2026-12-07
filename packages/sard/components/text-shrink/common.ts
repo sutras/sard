@@ -6,7 +6,7 @@ export interface TextShrinkProps {
   text?: string
   /** 允许渲染的最大行数，1 表示单行不换行 */
   maxLines?: number
-  /** 字号上界（px）；不传时在首次适配时读取根元素 computed font-size 并固化 */
+  /** 字号上界（px）；不传时每次适配都读取根元素 computed font-size */
   baseFontSize?: number
   /**
    * 缩放下限（px），默认 1。

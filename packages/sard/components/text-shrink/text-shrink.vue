@@ -71,10 +71,10 @@ const singleLine = computed(() => lines.value === 1)
 
 // ============================ 基准字号 ============================
 
-// 基准字号一旦确定就固化：之后的重算都拿它当上界，
-// 不再读 computed font-size，否则会把上次缩小后的结果当成新的基准，越缩越小。
-let frozenBaseFontSize: number | undefined
-
+/**
+ * 缩放只写在文本层的 inline style 上，根元素的 computed font-size 始终来自继承，
+ * 不会被组件自己改小。因此每次重算都重新读取，响应式字号变化时上界才跟得上。
+ */
 function resolveBaseFontSize() {
   const { baseFontSize } = props
 
@@ -82,22 +82,15 @@ function resolveBaseFontSize() {
     return baseFontSize
   }
 
-  if (frozenBaseFontSize !== undefined) {
-    return frozenBaseFontSize
-  }
-
-  let value = FALLBACK_BASE_FONT_SIZE
   const root = rootRef.value
-
   if (root && typeof window !== 'undefined') {
     const measured = Number.parseFloat(window.getComputedStyle(root).fontSize)
     if (Number.isFinite(measured) && measured > 0) {
-      value = measured
+      return measured
     }
   }
 
-  frozenBaseFontSize = value
-  return value
+  return FALLBACK_BASE_FONT_SIZE
 }
 
 /**
@@ -309,7 +302,7 @@ function scheduleFit() {
   })
 }
 
-// text / maxLines / baseFontSize / minFontSize 变化时重算，且始终以固化的基准字号重新搜索
+// text / maxLines / baseFontSize / minFontSize 变化时重算，以当前基准字号重新搜索
 // （插槽内容的变化由 MutationObserver 负责触发）
 watch(
   () => [props.text, props.maxLines, props.baseFontSize, props.minFontSize],

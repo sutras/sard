@@ -205,18 +205,38 @@ describe('TextShrink', () => {
     expect(fontSizeOf(wrapper)).toBe('12.5px')
   })
 
-  test('首次适配后固化基准字号，不再读取 computed font-size', async () => {
-    const wrapper = mountShrink({ text: TEXT })
+  test('继承字号变化时重新读取基准字号，不沿用首次适配的值', async () => {
+    const wrapper = mountShrink({ text: 'abcd' })
     await nextTick()
 
-    expect(fontSizeOf(wrapper)).toBe('5px')
-
-    // 即便根元素字号的 computed 值变了，重算仍以首次固化的 16px 为上界
-    ;(wrapper.find('.s-text-shrink').element as HTMLElement).style.fontSize = '30px'
-    await wrapper.setProps({ text: 'abcde' })
-    await flushFrame()
-
     expect(fontSizeOf(wrapper)).toBe('16px')
+
+    // jsdom 对 detached 元素的 computed font-size 返回初始值，这里直接替换根元素的读取结果
+    const root = wrapper.find('.s-text-shrink').element as HTMLElement
+    let inheritedFontSize = '10px'
+    const original = window.getComputedStyle.bind(window)
+    const computedSpy = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((element) =>
+        element === root
+          ? ({ fontSize: inheritedFontSize } as CSSStyleDeclaration)
+          : original(element),
+      )
+
+    const refit = async () => {
+      ;(wrapper.vm as unknown as { refit: () => void }).refit()
+      await flushFrame()
+    }
+
+    // 模拟窄屏刷新后变宽：继承字号从 10px 回到 16px，重算应放大到新上界
+    await refit()
+    expect(fontSizeOf(wrapper)).toBe('10px')
+
+    inheritedFontSize = '16px'
+    await refit()
+    expect(fontSizeOf(wrapper)).toBe('16px')
+
+    computedSpy.mockRestore()
   })
 
   test('缩小到下限仍放不下时停在下限并标记溢出', async () => {
@@ -255,7 +275,7 @@ describe('TextShrink', () => {
     expect((wrapper.vm as unknown as { overflow: boolean }).overflow).toBe(false)
   })
 
-  test('minFontSize 变化时以固化的基准字号重新适配', async () => {
+  test('minFontSize 变化时以当前基准字号重新适配', async () => {
     const wrapper = mountShrink({ text: TEXT })
     await nextTick()
 
