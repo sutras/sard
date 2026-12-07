@@ -1,3 +1,7 @@
+## <small>1.2.8 (2026-12-07)</small>
+
+- Bug Fixes: 修复字号固定问题 ([8b00e1a](https://github.com/sutras/sard/commit/8b00e1a))
+
 ## <small>1.2.7 (2026-12-07)</small>
 
 - Bug Fixes: line 改用 CSS 变量定位以适配 RTL 切换 ([51daaff](https://github.com/sutras/sard/commit/51daaff))
