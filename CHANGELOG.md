@@ -1,3 +1,8 @@
+## <small>1.2.7 (2026-12-07)</small>
+
+- Bug Fixes: line 改用 CSS 变量定位以适配 RTL 切换 ([51daaff](https://github.com/sutras/sard/commit/51daaff))
+- Bug Fixes: 优化搜索键盘样式 ([5a26b53](https://github.com/sutras/sard/commit/5a26b53))
+
 ## <small>1.2.6 (2026-11-09)</small>
 
 - Features: 新增俄语 ([019c9fc](https://github.com/sutras/sard/commit/019c9fc))
