@@ -49,8 +49,8 @@ export interface AnimateNumberOptions {
   easing?: EasingName | ((k: number) => number)
   /** 取整因子，每帧值会被舍入为 Math.round(value * round) / round */
   round?: number
-  /** 每帧更新后回调 */
-  update?: () => void
+  /** 每帧更新后回调，参数为当前动画值 */
+  update?: (value: number) => void
   /** 动画结束回调 */
   complete?: () => void
 }
@@ -80,8 +80,9 @@ export function animateNumber(
 
   const tick = () => {
     const progress = duration > 0 ? Math.min((performance.now() - start) / duration, 1) : 1
-    setValue(from + change * easingFn(progress))
-    update?.()
+    const value = from + change * easingFn(progress)
+    setValue(value)
+    update?.(value)
     if (progress >= 1) {
       pause()
       complete?.()

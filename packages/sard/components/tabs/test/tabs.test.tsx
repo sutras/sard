@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 
 import Tabs from '../tabs.vue'
 import Tab from '../tab.vue'
@@ -16,6 +17,20 @@ if (!globalThis.ResizeObserver) {
 
 if (!HTMLElement.prototype.scrollTo) {
   HTMLElement.prototype.scrollTo = () => {}
+}
+
+function rect(left: number, width: number) {
+  return {
+    x: left,
+    y: 0,
+    left,
+    top: 0,
+    right: left + width,
+    bottom: 40,
+    width,
+    height: 40,
+    toJSON() {},
+  } as DOMRect
 }
 
 const options = [
@@ -50,6 +65,122 @@ describe('Tabs', () => {
 
     await wrapper.setProps({ modelValue: 2 })
     expect(wrapper.findAll('.s-tabs__tab')[2].classes()).toContain('is-active')
+  })
+
+  test('keeps CSS transition for line by default', async () => {
+    const wrapper = mount(<Tabs options={options} modelValue={0} />)
+    await nextTick()
+
+    await wrapper.setProps({ modelValue: 1 })
+    await nextTick()
+
+    expect(wrapper.find('.s-tabs__line').attributes('style')).not.toContain(
+      'transition-duration: 0s',
+    )
+  })
+
+  test('interpolates line between tabs by progress in line-driven mode', async () => {
+    const wrapper = mount(<Tabs lineDriven options={options} modelValue={0} />)
+    await nextTick()
+
+    wrapper.find('.s-tabs__wrapper').element.getBoundingClientRect = () => rect(0, 300)
+    wrapper.findAll('.s-tabs__tab').forEach((tab, index) => {
+      tab.element.getBoundingClientRect = () => rect(index * 100, 100)
+    })
+
+    const vm = wrapper.vm as any
+    const line = wrapper.find('.s-tabs__line')
+
+    vm.setLineProgress(0.5)
+    await nextTick()
+    expect(line.attributes('style')).toContain('left: 100px')
+    expect(line.attributes('style')).toContain('transition-duration: 0s')
+
+    vm.setLineProgress(1.25)
+    await nextTick()
+    expect(line.attributes('style')).toContain('left: 175px')
+
+    vm.settleLine(2)
+    await nextTick()
+    expect(line.attributes('style')).toContain('left: 250px')
+    expect(line.attributes('style')).toContain('transition-duration: 0s')
+  })
+
+  test('stretches line width at mid progress and resets on settle', async () => {
+    const wrapper = mount(<Tabs lineDriven options={options} modelValue={0} />)
+    await nextTick()
+
+    wrapper.find('.s-tabs__wrapper').element.getBoundingClientRect = () => rect(0, 300)
+    wrapper.findAll('.s-tabs__tab').forEach((tab, index) => {
+      tab.element.getBoundingClientRect = () => rect(index * 100, 100)
+    })
+
+    const vm = wrapper.vm as any
+    const line = wrapper.find('.s-tabs__line')
+
+    vm.setLineProgress(0.5)
+    await nextTick()
+    expect(line.attributes('style')).toContain('width: 85px')
+
+    vm.settleLine(0)
+    await nextTick()
+    expect(line.attributes('style')).not.toContain('width:')
+  })
+
+  test('line-stretch-ratio controls the maximum stretch', async () => {
+    const wrapper = mount(
+      <Tabs lineDriven lineStretchRatio={0.4} options={options} modelValue={0} />,
+    )
+    await nextTick()
+
+    wrapper.find('.s-tabs__wrapper').element.getBoundingClientRect = () => rect(0, 300)
+    wrapper.findAll('.s-tabs__tab').forEach((tab, index) => {
+      tab.element.getBoundingClientRect = () => rect(index * 100, 100)
+    })
+
+    const vm = wrapper.vm as any
+    vm.setLineProgress(0.5)
+    await nextTick()
+
+    // 基础宽 40 + 间距 60 × 0.4 = 64px
+    expect(wrapper.find('.s-tabs__line').attributes('style')).toContain('width: 64px')
+  })
+
+  test('line-stretch=false keeps line width unchanged', async () => {
+    const wrapper = mount(<Tabs lineDriven lineStretch={false} options={options} modelValue={0} />)
+    await nextTick()
+
+    wrapper.find('.s-tabs__wrapper').element.getBoundingClientRect = () => rect(0, 300)
+    wrapper.findAll('.s-tabs__tab').forEach((tab, index) => {
+      tab.element.getBoundingClientRect = () => rect(index * 100, 100)
+    })
+
+    const vm = wrapper.vm as any
+    vm.setLineProgress(0.5)
+    await nextTick()
+
+    expect(wrapper.find('.s-tabs__line').attributes('style')).not.toContain('width:')
+  })
+
+  test('settleLine resolves index independently of tab value', async () => {
+    const stringOptions = [
+      { label: 'a', value: 'alpha' },
+      { label: 'b', value: 'beta' },
+      { label: 'c', value: 'gamma' },
+    ]
+    const wrapper = mount(<Tabs lineDriven options={stringOptions} modelValue="alpha" />)
+    await nextTick()
+
+    wrapper.find('.s-tabs__wrapper').element.getBoundingClientRect = () => rect(0, 300)
+    wrapper.findAll('.s-tabs__tab').forEach((tab, index) => {
+      tab.element.getBoundingClientRect = () => rect(index * 100, 100)
+    })
+
+    const vm = wrapper.vm as any
+    vm.settleLine(2)
+    await nextTick()
+
+    expect(wrapper.find('.s-tabs__line').attributes('style')).toContain('left: 250px')
   })
 
   test('scrollable', async () => {

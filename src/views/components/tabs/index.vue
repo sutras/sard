@@ -23,6 +23,10 @@
     <doc-demo title="自定义标签">
       <CustomTab />
     </doc-demo>
+
+    <doc-demo title="联动轮播">
+      <LinkSwiper />
+    </doc-demo>
   </doc-page>
 </template>
 
@@ -33,4 +37,5 @@ import Disabled from './demo/Disabled.vue'
 import Pill from './demo/Pill.vue'
 import Card from './demo/Card.vue'
 import CustomTab from './demo/CustomTab.vue'
+import LinkSwiper from './demo/LinkSwiper.vue'
 </script>

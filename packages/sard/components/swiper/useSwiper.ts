@@ -18,7 +18,7 @@ import {
 import { useSwiperData, type SwiperSlideData } from './useSwiperData'
 import { useInitialVelocity, usePointerDown, useResizeObserver, useRtl } from '../../use'
 import { useSwiperAnimation } from './useSwiperAnimation'
-import type { SwiperEmits, SwiperPrivateProps } from './common'
+import type { CurrentChangeSource, SwiperEmits, SwiperPrivateProps } from './common'
 import { clamp, isNullish } from '../../utils'
 import { useSwiperAutoHeight } from './useSwiperAutoHeight'
 import { useSwiperAutoPlay } from './useSwiperAutoPlay'
@@ -101,7 +101,9 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
     getPreviousNearestOffset,
     getNextNearestOffset,
     getNextIndexOffset,
+    getOffsetWithIndex,
     normalizeLoopOffset,
+    getProgress,
     snapTo,
   } = useSwiperData()
 
@@ -146,17 +148,32 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
   // ============================ animation ============================
   const anim = useSwiperAnimation(offset)
 
+  let lastPosition = offset.value
+
+  const emitTransition = (delta: number) => {
+    if (!delta) return
+    const detail = vertical.value
+      ? { dx: 0, dy: delta }
+      : { dx: isRtl.value ? -delta : delta, dy: 0 }
+    emit('transition', { ...detail, progress: getProgress(offset.value) })
+  }
+
   const slideTo = (
     { offset: _offset, index }: { offset: number; index: number },
     trigger = true,
+    source: CurrentChangeSource = '',
   ) => {
     anim
-      .play(_offset, props.speed, () => {
+      .play(_offset, props.speed, (value) => {
+        emitTransition(value - lastPosition)
+        lastPosition = value
         if (loop.value) {
           offset.value = normalizeLoopOffset(offset.value)
+          lastPosition = offset.value
         }
       })
       .then(() => {
+        emit('animationfinish', { current: activeIndex.value, source })
         if (props.autoplay) {
           autoPlay()
         }
@@ -181,8 +198,7 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
         index = clamp(~~index, 0, pageCount.value - 1)
 
         if (index !== activeIndex.value) {
-          activeIndex.value = index
-          snapTo(index)
+          slideTo(getOffsetWithIndex(index), false)
         }
       }
     },
@@ -191,8 +207,13 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
     },
   )
 
+  watch(swiperSize, () => {
+    lastPosition = offset.value
+  })
+
   onMounted(() => {
     snapTo(props.modelValue)
+    lastPosition = offset.value
   })
 
   // ============================ interaction ============================
@@ -217,6 +238,7 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
     anim.pause()
     stopAutoPlay()
 
+    lastPosition = offset.value
     initVelocity.start(clientX, clientY)
   }
 
@@ -273,6 +295,8 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
       nextOffset = normalizeLoopOffset(nextOffset)
     }
     offset.value = nextOffset
+    emitTransition(delta)
+    lastPosition = nextOffset
 
     initVelocity.move(clientX, clientY)
   }
@@ -284,19 +308,19 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
 
     if (vertical.value && Math.abs(velocity.y) > 0.5) {
       if (velocity.y < 0) {
-        slideTo(getNextNearestOffset())
+        slideTo(getNextNearestOffset(), true, 'touch')
       } else {
-        slideTo(getPreviousNearestOffset())
+        slideTo(getPreviousNearestOffset(), true, 'touch')
       }
     } else if (!vertical.value && Math.abs(velocity.x) > 0.5) {
       const velocityX = isRtl.value ? velocity.x * -1 : velocity.x
       if (velocityX < 0) {
-        slideTo(getNextNearestOffset())
+        slideTo(getNextNearestOffset(), true, 'touch')
       } else {
-        slideTo(getPreviousNearestOffset())
+        slideTo(getPreviousNearestOffset(), true, 'touch')
       }
     } else {
-      slideTo(getNearestOffset())
+      slideTo(getNearestOffset(), true, 'touch')
     }
 
     lossControl = null
@@ -317,7 +341,7 @@ export function useSwiper(props: SwiperPrivateProps, emit: SwiperEmits) {
   // ============================ autoplay ============================
   const { autoPlay, stopAutoPlay } = useSwiperAutoPlay(
     () => {
-      slideTo(getNextIndexOffset())
+      slideTo(getNextIndexOffset(), true, 'autoplay')
     },
     {
       delay: () => props.delay,

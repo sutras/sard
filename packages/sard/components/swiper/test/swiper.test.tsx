@@ -249,6 +249,166 @@ describe('Swiper', () => {
     expect(wrapper.find('.s-swiper').exists()).toBe(true)
   })
 
+  test('emits transition deltas while dragging horizontally', async () => {
+    const wrapper = mount(
+      <Swiper>
+        <SwiperItem>slide 1</SwiperItem>
+        <SwiperItem>slide 2</SwiperItem>
+        <SwiperItem>slide 3</SwiperItem>
+      </Swiper>,
+    )
+    await nextTick()
+
+    const swiperEl = wrapper.find('.s-swiper')
+    await swiperEl.trigger('touchstart', { touches: [{ clientX: 300, clientY: 0 }] })
+    await swiperEl.trigger('touchmove', { touches: [{ clientX: 260, clientY: 0 }] })
+
+    expect(wrapper.emitted('transition')![0][0]).toMatchObject({ dx: -40, dy: 0 })
+  })
+
+  test('emits continuous index in transition progress', async () => {
+    const OriginalResizeObserver = globalThis.ResizeObserver
+    const SizedResizeObserver = class {
+      callback: ResizeObserverCallback
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback
+        queueMicrotask(() => {
+          callback(
+            [
+              {
+                target: document.body,
+                contentRect: { width: 300, height: 150 },
+              } as unknown as ResizeObserverEntry,
+            ],
+            this as unknown as ResizeObserver,
+          )
+        })
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    globalThis.ResizeObserver = SizedResizeObserver as any
+
+    try {
+      const wrapper = mount(
+        <Swiper>
+          <SwiperItem>slide 1</SwiperItem>
+          <SwiperItem>slide 2</SwiperItem>
+          <SwiperItem>slide 3</SwiperItem>
+        </Swiper>,
+      )
+      await nextTick()
+
+      // 页宽 300，左移 30px → progress 0.1
+      const swiperEl = wrapper.find('.s-swiper')
+      await swiperEl.trigger('touchstart', { touches: [{ clientX: 300, clientY: 0 }] })
+      await swiperEl.trigger('touchmove', { touches: [{ clientX: 270, clientY: 0 }] })
+
+      const detail = wrapper.emitted('transition')![0][0] as { progress: number }
+      expect(detail.progress).toBeCloseTo(0.1, 5)
+    } finally {
+      globalThis.ResizeObserver = OriginalResizeObserver
+    }
+  })
+
+  test('emits transition deltas on the vertical axis in vertical mode', async () => {
+    const wrapper = mount(
+      <Swiper vertical={true}>
+        <SwiperItem>slide 1</SwiperItem>
+        <SwiperItem>slide 2</SwiperItem>
+      </Swiper>,
+    )
+    await nextTick()
+
+    const swiperEl = wrapper.find('.s-swiper')
+    await swiperEl.trigger('touchstart', { touches: [{ clientX: 0, clientY: 300 }] })
+    await swiperEl.trigger('touchmove', { touches: [{ clientX: 0, clientY: 260 }] })
+
+    expect(wrapper.emitted('transition')![0][0]).toMatchObject({ dx: 0, dy: -40 })
+  })
+
+  test('emits transition deltas while the settle animation is running', async () => {
+    const wrapper = mount(
+      <Swiper speed={100}>
+        <SwiperItem>slide 1</SwiperItem>
+        <SwiperItem>slide 2</SwiperItem>
+        <SwiperItem>slide 3</SwiperItem>
+      </Swiper>,
+    )
+    await nextTick()
+
+    const swiperEl = wrapper.find('.s-swiper')
+    await swiperEl.trigger('touchstart', { touches: [{ clientX: 300, clientY: 0 }] })
+    await swiperEl.trigger('touchmove', { touches: [{ clientX: 200, clientY: 0 }] })
+    await swiperEl.trigger('touchend')
+
+    const dragCount = wrapper.emitted('transition')!.length
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    const animated = wrapper
+      .emitted('transition')!
+      .slice(dragCount)
+      .map(([detail]) => detail as { dx: number; dy: number })
+    expect(animated.length).toBeGreaterThan(0)
+    expect(animated.every(({ dx, dy }) => dx > 0 && dy === 0)).toBe(true)
+  })
+
+  test('emits animationfinish with touch source after the settle animation', async () => {
+    const wrapper = mount(
+      <Swiper speed={0}>
+        <SwiperItem>slide 1</SwiperItem>
+        <SwiperItem>slide 2</SwiperItem>
+        <SwiperItem>slide 3</SwiperItem>
+      </Swiper>,
+    )
+    await nextTick()
+
+    const swiperEl = wrapper.find('.s-swiper')
+    await swiperEl.trigger('touchstart', { touches: [{ clientX: 300, clientY: 0 }] })
+    await swiperEl.trigger('touchmove', { touches: [{ clientX: 200, clientY: 0 }] })
+    await swiperEl.trigger('touchend')
+
+    await new Promise((resolve) => setTimeout(resolve, 30))
+
+    const finished = wrapper.emitted('animationfinish')!
+    expect(finished).toHaveLength(1)
+    expect(finished[0][0]).toMatchObject({ current: expect.any(Number), source: 'touch' })
+  })
+
+  test('animates external modelValue changes with empty source', async () => {
+    const wrapper = mount(
+      <Swiper speed={0} modelValue={0}>
+        <SwiperItem>slide 1</SwiperItem>
+        <SwiperItem>slide 2</SwiperItem>
+        <SwiperItem>slide 3</SwiperItem>
+      </Swiper>,
+    )
+    await nextTick()
+
+    await wrapper.setProps({ modelValue: 1 })
+    await new Promise((resolve) => setTimeout(resolve, 30))
+
+    expect(wrapper.emitted('animationfinish')![0][0]).toEqual({ current: 1, source: '' })
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  test('emits animationfinish with autoplay source', async () => {
+    const wrapper = mount(
+      <Swiper autoplay={true} delay={10} speed={0}>
+        <SwiperItem>slide 1</SwiperItem>
+        <SwiperItem>slide 2</SwiperItem>
+        <SwiperItem>slide 3</SwiperItem>
+      </Swiper>,
+    )
+    await nextTick()
+
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    const finished = wrapper.emitted('animationfinish')!
+    expect(finished[0][0]).toMatchObject({ current: expect.any(Number), source: 'autoplay' })
+  })
+
   // ── vertical mode ────────────────────────────────────────────────
 
   test('applies vertical modifier class on root', async () => {

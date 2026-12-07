@@ -67,14 +67,14 @@ export interface SwiperSlots {
 
 export interface SwiperEmits {
   (e: 'change', value: number): any
-  (e: 'transition', event: { dx: number; dy: number }): any
-  (e: 'animationfinish', value: number): any
+  (e: 'transition', detail: { dx: number; dy: number; progress: number }): any
+  (e: 'animationfinish', detail: { current: number; source: CurrentChangeSource }): any
   (e: 'update:modelValue', value: number): any
 }
 
 export interface SwiperExpose {}
 
-export type CurrentChangeSource = 'click' | 'touch' | 'autoplay' | ''
+export type CurrentChangeSource = 'touch' | 'autoplay' | ''
 
 /**
  * Symbol keys for provide/inject to support nested swiper instances.

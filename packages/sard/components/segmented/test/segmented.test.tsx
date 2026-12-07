@@ -37,6 +37,75 @@ describe('Segmented', () => {
     expect(wrapper.find('.s-segmented__pointer').attributes().style).includes('--offset: 200%')
   })
 
+  test('pointer-driven interpolates position and stretches at mid progress', async () => {
+    const wrapper = mount(
+      <Segmented pointerDriven options={options} modelValue="Daily"></Segmented>,
+    )
+    await wrapper.vm.$nextTick()
+
+    const vm = wrapper.vm as any
+    const pointer = () => wrapper.find('.s-segmented__pointer').attributes().style!
+
+    vm.setPointerProgress(1)
+    await wrapper.vm.$nextTick()
+    expect(pointer()).includes('width: 25%')
+    expect(pointer()).includes('--offset: 100%')
+    expect(pointer()).includes('transition-duration: 0s')
+
+    // 1→2 中点：默认拉伸 0.4 格 → 宽度 1.4/4 = 35%，偏移按 (1.5 - 0.2)/1.4 补偿
+    vm.setPointerProgress(1.5)
+    await wrapper.vm.$nextTick()
+    expect(pointer()).includes('width: 35%')
+    const expectedOffset = ((1.5 - 0.2) / 1.4) * 100
+    expect(pointer()).includes(`--offset: ${expectedOffset}%`)
+
+    vm.settlePointer(2)
+    await wrapper.vm.$nextTick()
+    expect(pointer()).includes('width: 25%')
+    expect(pointer()).includes('--offset: 200%')
+  })
+
+  test('pointer-stretch-ratio controls the maximum stretch', async () => {
+    const wrapper = mount(
+      <Segmented
+        pointerDriven
+        pointerStretchRatio={0.75}
+        options={options}
+        modelValue="Daily"
+      ></Segmented>,
+    )
+    await wrapper.vm.$nextTick()
+
+    const vm = wrapper.vm as any
+    vm.setPointerProgress(1.5)
+    await wrapper.vm.$nextTick()
+
+    // 拉伸 0.75 格 → 宽度 1.75/4 = 43.75%，偏移按 (1.5 - 0.375)/1.75 补偿
+    const style = wrapper.find('.s-segmented__pointer').attributes().style!
+    expect(style).includes('width: 43.75%')
+    expect(style).includes(`--offset: ${((1.5 - 0.375) / 1.75) * 100}%`)
+  })
+
+  test('pointer-stretch=false keeps single width while driven', async () => {
+    const wrapper = mount(
+      <Segmented
+        pointerDriven
+        pointerStretch={false}
+        options={options}
+        modelValue="Daily"
+      ></Segmented>,
+    )
+    await wrapper.vm.$nextTick()
+
+    const vm = wrapper.vm as any
+    vm.setPointerProgress(1.5)
+    await wrapper.vm.$nextTick()
+
+    const style = wrapper.find('.s-segmented__pointer').attributes().style!
+    expect(style).includes('width: 25%')
+    expect(style).includes('--offset: 150%')
+  })
+
   test('Direction', async () => {
     const wrapper = mount(
       <Segmented modelValue="Weekly" options={options} direction="vertical"></Segmented>,

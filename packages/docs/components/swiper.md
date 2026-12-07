@@ -101,28 +101,30 @@ Swiper 支持嵌套使用，内外层轮播互不干扰，各自独立滑动。
 
 ### SwiperProps
 
-| 属性             | 描述                   | 类型    | 默认值 |
-| ---------------- | ---------------------- | ------- | ------ |
-| model-value      | 当前滑块的下标         | number  | 0      |
-| show-indicator   | 是否显示指示点         | boolean | false  |
-| vertical         | 滑动方向是否为纵向     | boolean | false  |
-| speed            | 滑动动画时长（ms）     | number  | 300    |
-| autoplay         | 是否自动播放           | boolean | false  |
-| delay            | 自动播放间隔时间（ms） | number  | 3000   |
-| loop             | 是否启用循环滑动       | boolean | false  |
-| slides-per-view  | 同时展示的滑块数量     | number  | 1      |
-| slides-per-group | 每次切换的滑块数量     | number  | 1      |
-| space-between    | 滑块之间的间距（px）   | number  | 0      |
-| centered-slides  | 是否居中显示活动滑块   | boolean | false  |
-| allow-touch-move | 是否允许触摸滑动       | boolean | true   |
-| auto-height      | 是否自动适应内容高度   | boolean | false  |
+| 属性             | 描述                                        | 类型    | 默认值 |
+| ---------------- | ------------------------------------------- | ------- | ------ |
+| model-value      | 当前滑块的下标，外部变更按 `speed` 动画切换 | number  | 0      |
+| show-indicator   | 是否显示指示点                              | boolean | false  |
+| vertical         | 滑动方向是否为纵向                          | boolean | false  |
+| speed            | 滑动动画时长（ms）                          | number  | 300    |
+| autoplay         | 是否自动播放                                | boolean | false  |
+| delay            | 自动播放间隔时间（ms）                      | number  | 3000   |
+| loop             | 是否启用循环滑动                            | boolean | false  |
+| slides-per-view  | 同时展示的滑块数量                          | number  | 1      |
+| slides-per-group | 每次切换的滑块数量                          | number  | 1      |
+| space-between    | 滑块之间的间距（px）                        | number  | 0      |
+| centered-slides  | 是否居中显示活动滑块                        | boolean | false  |
+| allow-touch-move | 是否允许触摸滑动                            | boolean | true   |
+| auto-height      | 是否自动适应内容高度                        | boolean | false  |
 
 ### SwiperEmits
 
-| 事件               | 描述           | 类型                      |
-| ------------------ | -------------- | ------------------------- |
-| change             | 滑块切换时触发 | `(index: number) => void` |
-| update:model-value | 滑块切换时触发 | `(index: number) => void` |
+| 事件               | 描述                                                                  | 类型                                                                         |
+| ------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| change             | 滑块切换时触发                                                        | `(index: number) => void`                                                    |
+| transition         | 滑块位置改变时持续触发，`dx` / `dy` 为本次位移，`progress` 为连续下标 | `(detail: { dx: number; dy: number; progress: number }) => void`             |
+| animationfinish    | 切换动画结束时触发，`source` 表示触发来源                             | `(detail: { current: number; source: 'autoplay' \| 'touch' \| '' }) => void` |
+| update:model-value | 滑块切换时触发                                                        | `(index: number) => void`                                                    |
 
 ### SwiperSlots
 

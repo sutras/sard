@@ -6,4 +6,12 @@ export const Tabs: EnhancedComponent<typeof _Tabs> = enhanceComponent(_Tabs)
 export const Tab: EnhancedComponent<typeof _Tab> = enhanceComponent(_Tab)
 export default Tabs
 
-export type { TabsProps, TabsSlots, TabsEmits, TabProps, TabSlots, TabEmits } from './common'
+export type {
+  TabsProps,
+  TabsSlots,
+  TabsEmits,
+  TabsExpose,
+  TabProps,
+  TabSlots,
+  TabEmits,
+} from './common'

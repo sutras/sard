@@ -46,16 +46,27 @@ group: 导航组件
 
 <<< @demo/tabs/demo/CustomTab.vue
 
+### 联动轮播
+
+开启 `line-driven` 后，指示线不再自行做 CSS 过渡，改由 `setLineProgress` 与 `settleLine` 驱动。配合 `Swiper` 的 `transition` 和 `animationfinish` 事件，可以让指示线跟着手指和切换动画逐帧移动。`transition` 的 `progress` 是连续的下标（0、1、2……），指示线在相邻标签中心之间按比例插值，标签不等宽也能正确跟随；动画结束时用 `settleLine` 精确落位。两个方法都按**下标**定位，与标签的 `value` 无关。
+
+`line-stretch` 开启时（默认开启），拖动过程中指示线会在两个标签中间被拉长，宽度按正弦曲线在基础宽度与标签间距之间插值。最大拉伸由 `line-stretch-ratio` 控制（默认 0.75，即最大拉到间距的 75%），传 0 即不形变；落位时恢复基础宽度。仅在 `line-driven` 模式下生效。
+
+<<< @demo/tabs/demo/LinkSwiper.vue
+
 ## API
 
 ### TabsProps
 
-| 属性        | 描述                     | 类型                       | 默认值 |
-| ----------- | ------------------------ | -------------------------- | ------ |
-| model-value | 当前选中的标签的 `value` | unknown                    | -      |
-| options     | 标签项数组               | TabProps[]                 | -      |
-| type        | 标签类型                 | 'line' \| 'pill' \| 'card' | 'line' |
-| scrollable  | 是否可滚动               | boolean                    | false  |
+| 属性               | 描述                         | 类型                       | 默认值 |
+| ------------------ | ---------------------------- | -------------------------- | ------ |
+| model-value        | 当前选中的标签的 `value`     | unknown                    | -      |
+| options            | 标签项数组                   | TabProps[]                 | -      |
+| type               | 标签类型                     | 'line' \| 'pill' \| 'card' | 'line' |
+| scrollable         | 是否可滚动                   | boolean                    | false  |
+| line-driven        | 指示线由外部通过暴露方法驱动 | boolean                    | false  |
+| line-stretch       | 拖动时指示线是否形变         | boolean                    | true   |
+| line-stretch-ratio | 指示线最大拉伸比例           | number                     | 0.75   |
 
 ### TabsSlots
 
@@ -70,6 +81,13 @@ group: 导航组件
 | ----------------- | ------------------------ | -------------------------- |
 | update:modelValue | 当前激活的标签改变时触发 | `(value: unknown) => void` |
 | change            | 当前激活的标签改变时触发 | `(value: unknown) => void` |
+
+### TabsExpose
+
+| 方法            | 描述                                               | 类型                         |
+| --------------- | -------------------------------------------------- | ---------------------------- |
+| setLineProgress | 按连续下标在相邻标签间插值移动指示线               | `(progress: number) => void` |
+| settleLine      | 按标签下标重新测量并精确落位，省略时使用当前激活项 | `(index?: number) => void`   |
 
 ### TabProps
 

@@ -6,7 +6,7 @@ export function useSwiperAnimation(target: Ref<number>) {
   let animation: undefined | Animation
   let promiseWithResolvers: PromiseWithResolvers<void>
 
-  const play = (value: number, duration: number, update: () => void) => {
+  const play = (value: number, duration: number, update: (value: number) => void) => {
     animation?.pause()
 
     promiseWithResolvers = withResolvers<void>()

@@ -31,6 +31,10 @@
     <doc-demo title="禁用">
       <Disabled />
     </doc-demo>
+
+    <doc-demo title="联动轮播">
+      <LinkSwiper />
+    </doc-demo>
   </doc-page>
 </template>
 
@@ -43,4 +47,5 @@ import OnlyIcon from './demo/OnlyIcon.vue'
 import Direction from './demo/Direction.vue'
 import Disabled from './demo/Disabled.vue'
 import Custom from './demo/Custom.vue'
+import LinkSwiper from './demo/LinkSwiper.vue'
 </script>

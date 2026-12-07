@@ -104,13 +104,51 @@ const segmentedClass = computed(() => {
   return [bem.b(), bem.m(props.size), bem.m(props.direction), bem.m(props.shape)]
 })
 
+const drivenProgress = ref<number | null>(null)
+const isSettled = ref(false)
+
+const setPointerProgress = (progress: number) => {
+  if (!props.pointerDriven) return
+  const count = optionsCount.value
+  if (count === 0) return
+  drivenProgress.value = Math.max(Math.min(progress, count - 1), 0)
+  isSettled.value = false
+}
+
+const settlePointer = (index?: number) => {
+  if (!props.pointerDriven) return
+  drivenProgress.value =
+    index === undefined ? currentIndex.value : Math.max(Math.min(index, optionsCount.value - 1), 0)
+  isSettled.value = true
+}
+
 const pointerStyle = computed(() => {
   const isHorizontal = props.direction === 'horizontal'
+  const sizeKey = isHorizontal ? 'width' : 'height'
+  const count = optionsCount.value
+
+  if (drivenProgress.value === null || count === 0) {
+    return {
+      [sizeKey]: (1 / count) * 100 + '%',
+      '--offset': `${currentIndex.value * 100}%`,
+    }
+  }
+
+  const progress = drivenProgress.value
+  const fraction = progress - Math.floor(progress)
+  const stretch =
+    props.pointerStretch && !isSettled.value
+      ? props.pointerStretchRatio * Math.sin(Math.PI * fraction)
+      : 0
+  const span = 1 + stretch
+  const offset = (progress - stretch / 2) / span
+
   return {
-    [isHorizontal ? 'width' : 'height']: (1 / optionsCount.value) * 100 + '%',
-    '--offset': `${currentIndex.value * 100}%`,
+    [sizeKey]: (span / count) * 100 + '%',
+    '--offset': `${offset * 100}%`,
+    transitionDuration: '0s',
   }
 })
 
-defineExpose<SegmentedExpose>({})
+defineExpose<SegmentedExpose>({ setPointerProgress, settlePointer })
 </script>

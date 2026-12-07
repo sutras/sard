@@ -6,6 +6,7 @@
       </slot>
       <div
         v-if="type === 'line'"
+        ref="lineEl"
         :class="bem.e('line')"
         :style="lineStyle"
         @transitionend="onLineTransitionEnd"
@@ -23,6 +24,7 @@ import {
   type TabsProps,
   type TabsSlots,
   type TabsEmits,
+  type TabsExpose,
   tabContextKey,
   defaultTabsProps,
   type TabMember,
@@ -67,23 +69,87 @@ provide(
 // ============================ line ============================
 
 const lineLeft = ref(0)
+const lineWidth = ref<number>()
 const lineAnimated = ref(false)
 
 const wrapperRef = useTemplateRef('wrapper')
+const lineEl = useTemplateRef('lineEl')
+
+let baseLineWidth: number | undefined
+
+function getBaseLineWidth() {
+  if (baseLineWidth !== undefined) return baseLineWidth
+  if (!lineEl.value) return 40
+  const value = parseFloat(getComputedStyle(lineEl.value).getPropertyValue('--s-tabs-line-width'))
+  baseLineWidth = Number.isFinite(value) && value > 0 ? value : 40
+  return baseLineWidth
+}
+
+function measureMemberCenter(member: TabMember) {
+  if (!wrapperRef.value) return
+
+  const tabRect = member.el.getBoundingClientRect()
+  const wrapperRect = wrapperRef.value.getBoundingClientRect()
+  return tabRect.left - wrapperRect.left + tabRect.width / 2
+}
+
+function measureLineLeft(value: unknown) {
+  const member = members.find((item) => item.value === value)
+  return member ? measureMemberCenter(member) : undefined
+}
+
+function resetLineWidth() {
+  lineWidth.value = undefined
+}
 
 function updateLineLeft(animated?: boolean) {
-  const member = members.find((item) => item.value === innerValue.value)
-  if (member) {
-    const tabRect = member.el.getBoundingClientRect()
-    const wrapperRect = wrapperRef.value!.getBoundingClientRect()
-    lineLeft.value = tabRect.left - wrapperRect.left + tabRect.width / 2
+  const left = measureLineLeft(innerValue.value)
+  if (left === undefined) return
 
-    lineAnimated.value = false
-    if (animated) {
-      lineAnimated.value = true
-    }
-  }
+  lineLeft.value = left
+  lineAnimated.value = !!animated
+  resetLineWidth()
 }
+
+function setLineProgress(progress: number) {
+  if (!props.lineDriven || members.length === 0) return
+
+  const clamped = Math.max(Math.min(progress, members.length - 1), 0)
+  const lower = Math.floor(clamped)
+  const upper = Math.min(lower + 1, members.length - 1)
+  const lowerLeft = measureMemberCenter(members[lower])
+  const upperLeft = measureMemberCenter(members[upper])
+  if (lowerLeft === undefined || upperLeft === undefined) return
+
+  lineLeft.value = lowerLeft + (upperLeft - lowerLeft) * (clamped - lower)
+  lineAnimated.value = false
+
+  if (!props.lineStretch) {
+    resetLineWidth()
+    return
+  }
+
+  const base = getBaseLineWidth()
+  const step = Math.abs(upperLeft - lowerLeft)
+  const fraction = clamped - lower
+  lineWidth.value = base + (step - base) * props.lineStretchRatio * Math.sin(Math.PI * fraction)
+}
+
+function settleLine(index?: number) {
+  if (!props.lineDriven) return
+  const member =
+    index === undefined ? members.find((item) => item.value === innerValue.value) : members[index]
+  if (!member) return
+
+  const left = measureMemberCenter(member)
+  if (left === undefined) return
+
+  lineLeft.value = left
+  lineAnimated.value = false
+  resetLineWidth()
+}
+
+defineExpose<TabsExpose>({ setLineProgress, settleLine })
 
 const onLineTransitionEnd = () => {
   lineAnimated.value = false
@@ -94,9 +160,9 @@ onMounted(() => {
 })
 
 watch(
-  [innerValue, () => props.type, () => props.options],
+  [innerValue, () => props.type, () => props.options, () => props.lineDriven],
   () => {
-    if (props.type === 'line') {
+    if (props.type === 'line' && !props.lineDriven) {
       updateLineLeft(true)
     }
   },
@@ -119,6 +185,7 @@ watch(
 const lineStyle = computed(() => {
   return {
     left: lineLeft.value + 'px',
+    width: lineWidth.value === undefined ? undefined : lineWidth.value + 'px',
     transitionDuration: lineAnimated.value ? '' : '0s',
   }
 })

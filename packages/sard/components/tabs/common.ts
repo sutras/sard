@@ -6,10 +6,16 @@ export interface TabsProps {
   options?: TabProps[]
   type?: 'line' | 'pill' | 'card'
   scrollable?: boolean
+  lineDriven?: boolean
+  lineStretch?: boolean
+  lineStretchRatio?: number
 }
 
 export const defaultTabsProps: DefaultProps<TabsProps> = {
   type: 'line',
+  lineDriven: false,
+  lineStretch: true,
+  lineStretchRatio: 0.75,
 }
 
 export interface TabsSlots {
@@ -20,6 +26,11 @@ export interface TabsSlots {
 export interface TabsEmits {
   (e: 'update:modelValue', value: unknown): void
   (e: 'change', value: unknown): void
+}
+
+export interface TabsExpose {
+  setLineProgress(progress: number): void
+  settleLine(index?: number): void
 }
 
 export interface TabProps {

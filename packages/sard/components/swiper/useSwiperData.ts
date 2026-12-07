@@ -281,6 +281,15 @@ export function useSwiperData() {
   }
 
   // ============================ snap ============================
+  function getProgress(value: number) {
+    const count = pageCount.value
+    if (count <= 1) return 0
+    const base = getOffsetByIndex(0)
+    const step = base - getOffsetByIndex(1)
+    if (!step) return 0
+    return Math.max(Math.min((base - value) / step, count - 1), 0)
+  }
+
   function snapTo(index: number) {
     offset.value = getOffsetByIndex(index)
   }
@@ -341,6 +350,7 @@ export function useSwiperData() {
     slides,
     setSlides,
     getOffsetByIndex,
+    getOffsetWithIndex,
     getNearestOffset,
     getPreviousNearestOffset,
     getNextNearestOffset,
@@ -354,6 +364,7 @@ export function useSwiperData() {
     getNextIndexOffset,
     getPreviousIndexOffset,
     normalizeLoopOffset,
+    getProgress,
     snapTo,
   }
 }

@@ -23,6 +23,9 @@ export interface SegmentedProps {
   optionKeys?: OptionKeys
   validateEvent?: boolean
   ellipsis?: boolean
+  pointerDriven?: boolean
+  pointerStretch?: boolean
+  pointerStretchRatio?: number
 }
 
 export const defaultSegmentedProps: DefaultProps<SegmentedProps> = {
@@ -31,6 +34,9 @@ export const defaultSegmentedProps: DefaultProps<SegmentedProps> = {
   direction: 'horizontal',
   validateEvent: true,
   ellipsis: true,
+  pointerDriven: false,
+  pointerStretch: true,
+  pointerStretchRatio: 0.4,
 }
 
 export interface SegmentedSlots {
@@ -42,7 +48,10 @@ export interface SegmentedEmits {
   (e: 'change', value: any): void
 }
 
-export interface SegmentedExpose {}
+export interface SegmentedExpose {
+  setPointerProgress(progress: number): void
+  settlePointer(index?: number): void
+}
 
 export interface SegmentedContext {
   disabled: SegmentedProps['disabled']
