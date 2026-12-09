@@ -5,9 +5,12 @@ export interface OverlayProps {
   zIndex?: number
   background?: string
   transparent?: boolean
+  appear?: boolean
 }
 
-export const defaultOverlayProps: DefaultProps<OverlayProps> = {}
+export const defaultOverlayProps: DefaultProps<OverlayProps> = {
+  appear: true,
+}
 
 export interface OverlaySlots {
   default?(props: Record<string, never>): any

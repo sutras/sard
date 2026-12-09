@@ -33,6 +33,7 @@ group: 数据展示
 | lock-scroll      | 弹出框显示时，是否阻止页面滚动                 | boolean     | true   |
 | lazy             | 是否延迟渲染弹窗内容（在弹窗初次显示时才渲染） | boolean     | true   |
 | destroy-on-close | 在关闭弹窗时是否销毁内容                       | boolean     | false  |
+| appear           | 是否对初始渲染使用过渡                         | boolean     | true   |
 
 ### PopupEffect
 

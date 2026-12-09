@@ -20,10 +20,11 @@ group: 其他
 
 ### MotionProps
 
-| 属性     | 描述             | 类型                                                                                        | 默认值 |
-| -------- | ---------------- | ------------------------------------------------------------------------------------------- | ------ |
-| name     | 当前绑定锚点名称 | 'fade'\| 'zoom'\| 'wide-zoom'\| 'slide-top'\| 'slide-right'\| 'slide-bottom'\| 'slide-left' | 'fade' |
-| disalbed | 是否禁用动画     | boolean                                                                                     | false  |
+| 属性     | 描述                   | 类型                                                                                        | 默认值 |
+| -------- | ---------------------- | ------------------------------------------------------------------------------------------- | ------ |
+| name     | 当前绑定锚点名称       | 'fade'\| 'zoom'\| 'wide-zoom'\| 'slide-top'\| 'slide-right'\| 'slide-bottom'\| 'slide-left' | 'fade' |
+| disalbed | 是否禁用动画           | boolean                                                                                     | false  |
+| appear   | 是否对初始渲染使用过渡 | boolean                                                                                     | true   |
 
 ### MotionSlots
 

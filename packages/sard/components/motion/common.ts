@@ -15,11 +15,13 @@ export interface MotionProps {
   name?: MotionName
   type?: MotionType
   disalbed?: boolean
+  appear?: boolean
 }
 
 export const defaultMotionProps: DefaultProps<MotionProps> = {
   name: 'fade',
   type: 'transition',
+  appear: true,
 }
 
 export interface MotionSlots {

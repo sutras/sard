@@ -8,9 +8,10 @@
       :transparent="transparent"
       :style="overlayStyle"
       :class="overlayClass"
+      :appear="appear"
       @click="onOverlayClick"
     />
-    <Motion :name="motionName" @visible-hook="onVisibleHook">
+    <Motion :name="motionName" :appear="appear" @visible-hook="onVisibleHook">
       <div v-show="visible" v-bind="$attrs" :class="popupClass" :style="popupStyle">
         <slot v-if="rendered"></slot>
       </div>
@@ -19,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { createBem } from '../../utils'
 import { useLockScroll, useZIndex } from '../../use'
 import Overlay from '../overlay/overlay.vue'
@@ -54,6 +55,13 @@ const motionName = computed(() => {
 const [zIndex, increaseZIndex] = useZIndex()
 
 const rendered = ref(props.visible || !props.lazy)
+
+watch(
+  () => props.visible,
+  (visible) => {
+    if (visible) rendered.value = true
+  },
+)
 
 const callVisibleHook = usePopupVisibleHookProvide()
 

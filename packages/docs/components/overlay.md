@@ -20,12 +20,13 @@ group: 反馈组件
 
 ### OverlayProps
 
-| 属性        | 描述                 | 类型    | 默认值 |
-| ----------- | -------------------- | ------- | ------ |
-| visible     | 控制显隐             | boolean | -      |
-| z-index     | 设置层级             | number  | -      |
-| background  | 自定义遮罩层的背景色 | string  | -      |
-| transparent | 透明遮罩             | boolean | false  |
+| 属性        | 描述                   | 类型    | 默认值 |
+| ----------- | ---------------------- | ------- | ------ |
+| visible     | 控制显隐               | boolean | -      |
+| z-index     | 设置层级               | number  | -      |
+| background  | 自定义遮罩层的背景色   | string  | -      |
+| transparent | 透明遮罩               | boolean | false  |
+| appear      | 是否对初始渲染使用过渡 | boolean | true   |
 
 ### OverlaySlots
 

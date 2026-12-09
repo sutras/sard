@@ -4,6 +4,7 @@
     v-else
     :type="type"
     :name="mergedName"
+    :appear="appear"
     @before-enter="onBeforeEnter"
     @enter="onEnter"
     @after-enter="onAfterEnter"

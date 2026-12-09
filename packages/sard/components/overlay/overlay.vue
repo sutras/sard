@@ -1,5 +1,5 @@
 <template>
-  <Motion name="fade">
+  <Motion name="fade" :appear="appear">
     <div
       v-show="visible"
       v-bind="$attrs"

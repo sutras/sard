@@ -33,6 +33,7 @@ export interface PopupProps {
   destroyOnClose?: boolean
   lazy?: boolean
   closeOnBackPress?: boolean
+  appear?: boolean
 }
 
 export const mapEffectMotion: Record<PopupEffect, MotionName> = {
@@ -51,6 +52,7 @@ export const defaultPopupProps: DefaultProps<PopupProps> = {
   overlayClosable: true,
   lockScroll: true,
   lazy: true,
+  appear: true,
 }
 
 export interface PopupSlots {
