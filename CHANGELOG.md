@@ -1,3 +1,7 @@
+## <small>1.2.9 (2026-12-09)</small>
+
+- Bug Fixes: 确保触发before-enter ([ae2a68f](https://github.com/sutras/sard/commit/ae2a68f))
+
 ## <small>1.2.8 (2026-12-07)</small>
 
 - Bug Fixes: 修复字号固定问题 ([8b00e1a](https://github.com/sutras/sard/commit/8b00e1a))
