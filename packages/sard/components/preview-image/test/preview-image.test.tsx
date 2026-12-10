@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
 import PreviewImage from '../preview-image.vue'
+import Swiper from '../../swiper/swiper.vue'
 import { previewImage } from '../imperative'
 import { sleep } from '../../../utils'
 
@@ -108,6 +109,58 @@ describe('PreviewImage', () => {
     expect(swiper?.classList.contains('is-preview-image')).toBe(true)
 
     wrapper.unmount()
+  })
+
+  test('非首页索引把间距计入位移，按整屏宽度对齐', async () => {
+    const OriginalResizeObserver = globalThis.ResizeObserver
+    globalThis.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        queueMicrotask(() => {
+          callback(
+            [
+              {
+                target: document.body,
+                contentRect: { width: 375, height: 667 },
+              } as unknown as ResizeObserverEntry,
+            ],
+            this as unknown as ResizeObserver,
+          )
+        })
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+
+    try {
+      const wrapper = mount(PreviewImage, {
+        ...mountOptions,
+        props: {
+          visible: true,
+          current: 2,
+          urls: ['http://temp/1.jpg', 'http://temp/2.jpg', 'http://temp/3.jpg'],
+        },
+      })
+
+      await nextTick()
+      await nextTick()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      const swiper = wrapper.findComponent(Swiper)
+      expect(swiper.props('spaceBetween')).toBe(20)
+      expect(swiper.attributes('duration')).toBeUndefined()
+
+      const root = getRoot()!
+      const wrapperEl = root.querySelector('.s-swiper__wrapper') as HTMLElement
+      const item = root.querySelector('.s-swiper__item') as HTMLElement
+
+      expect(wrapperEl.style.getPropertyValue('--swiper-offset-raw')).toBe('-790px')
+      expect(item.style.getPropertyValue('--swiper-item-margin')).toBe('20px')
+
+      wrapper.unmount()
+    } finally {
+      globalThis.ResizeObserver = OriginalResizeObserver
+    }
   })
 
   test('imperative show and hide', async () => {

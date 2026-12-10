@@ -19,7 +19,7 @@
       <Swiper
         v-model="current"
         :loop="loop"
-        :duration="visibleSwitching ? 0 : 300"
+        :speed="visibleSwitching ? 0 : 300"
         :space-between="20"
         :class="[bem.e('swiper'), bem.is('preview-image')]"
       >
