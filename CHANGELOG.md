@@ -1,3 +1,7 @@
+## <small>1.2.10 (2026-12-10)</small>
+
+- Bug Fixes: 修复 speed 属性拼写错误问题 ([5ce14d9](https://github.com/sutras/sard/commit/5ce14d9))
+
 ## <small>1.2.9 (2026-12-09)</small>
 
 - Bug Fixes: 确保触发before-enter ([ae2a68f](https://github.com/sutras/sard/commit/ae2a68f))
