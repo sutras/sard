@@ -1,3 +1,7 @@
+## <small>1.2.11 (2026-12-10)</small>
+
+- Bug Fixes: 修复popup appear 触发before-enter导致popupManager长度统计问题 ([ebe1f87](https://github.com/sutras/sard/commit/ebe1f87))
+
 ## <small>1.2.10 (2026-12-10)</small>
 
 - Bug Fixes: 修复 speed 属性拼写错误问题 ([5ce14d9](https://github.com/sutras/sard/commit/5ce14d9))
