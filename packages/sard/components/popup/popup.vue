@@ -1,7 +1,7 @@
 <template>
   <teleport to="body">
     <Overlay
-      v-if="overlay"
+      v-if="rendered && overlay"
       :visible="visible"
       :z-index="zIndex"
       :background="background"
@@ -67,11 +67,13 @@ const callVisibleHook = usePopupVisibleHookProvide()
 
 const onVisibleHook = (name: MotionHookName, el: Element) => {
   if (name === 'before-enter') {
-    increaseZIndex()
-    rendered.value = true
-
-    if (props.closeOnBackPress) {
-      popupManager.push(popupItem)
+    // NOTE: 加了 appear，即便 display: none 也会触发，因此要确保真的显示
+    if (props.visible) {
+      rendered.value = true
+      increaseZIndex()
+      if (props.closeOnBackPress) {
+        popupManager.push(popupItem)
+      }
     }
   } else if (name === 'after-leave') {
     if (props.destroyOnClose) {
